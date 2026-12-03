@@ -2,7 +2,9 @@
 
 Adds a list button to the Wings title bar that opens your team's current Azure DevOps sprint in the right sidebar: a small, read-only Azure Boards. The button shows how much is in progress and how much is blocked.
 
-It only reads. It never changes a work item, posts a comment or creates a ticket.
+It also shows the work item of each pane's branch as a badge, opens a work item in a tab, adds a Sprint block to Project pages and a Work items section under each project. See [Work items](#work-items).
+
+The board only reads. The one change the plugin makes is moving a branch's work item to its next state, when you click it on the badge or in the item tab. It never posts a comment or creates a ticket.
 
 ## The board
 
@@ -13,6 +15,15 @@ Search by id or title, and filter by person (Everyone, Mine, Unassigned or anyon
 Click a row for the item: its state, assignee, iteration, area, tags, parent, children, what blocks it, its pull requests, the description and acceptance criteria, and the discussion, oldest comment first. Item links open in the sidebar; **Open in Azure DevOps** opens the browser. Text from Azure DevOps is shown as text: formatting is rebuilt from paragraphs, lists and emphasis only, an image shows as a muted [image], and only Azure DevOps links open.
 
 The list comes from the last board check, so it costs nothing to open. An item reads its details and comments when you open it (two calls) and each pull request after that, and keeps them until the board shows a newer revision of it.
+
+## Work items
+
+- **Branch badge.** A pane whose branch names a work item, like `feature/1234-login`, gets a badge with its state. Click it for the sprint, parent and assignee, to refresh it, open it in a tab or in Azure DevOps, and to move it to its next state.
+- **Item tab.** A work item's description, acceptance criteria, comments, parent and children, and linked pull requests. Links in the text open in the browser.
+- **Sprint block.** A block for Project pages: the work items of the sprint running now in the project's Azure DevOps project, a column per state. A click opens the item in a tab.
+- **Work items section.** Under each project in Wings' sidebar: your unfinished work items in the current sprint that link to the project's repo or have a branch of it.
+
+These read the project from the repo's Azure DevOps remote and need no setup.
 
 ## Set up
 
@@ -64,11 +75,11 @@ With Wings connected to Claude Code (Plugins, Claude Code, Connect), Claude gets
 
 ## Install
 
-Wings installs a plugin folder straight from this repository: add it by its link, or drop the folder on the Wings window and turn it on in Plugins. The built modules are committed in `dist/native/`. It needs Wings 0.2.17 or later.
+Wings installs a plugin folder straight from this repository: add it by its link, or drop the folder on the Wings window and turn it on in Plugins. The built modules are committed in `dist/native/`. It needs Wings 0.2.21 or later.
 
 ## Develop
 
-The plugin is Rust built to WebAssembly, with no JavaScript. `rust/` is one crate with a feature for each frame the manifest names: `main` (`rust/src/main_frame.rs`) is the background check, the label and the tool Claude gets, and `sidebar` (`rust/src/sidebar/`) is the sidebar page. `rust/src/check.rs` is the board check, `rust/src/az.rs` what is read with `az`, `rust/src/settings.rs` the settings and `rust/src/state.rs` what main keeps in storage for the sidebar.
+The plugin is Rust built to WebAssembly, with no JavaScript. `rust/` is one crate with a feature for each frame the manifest names: `main` (`rust/src/main_frame.rs`) is the background check, the label and the tool Claude gets, and starts the work item badges and sections, `sidebar` (`rust/src/sidebar/`) is the sidebar page, and `item` and `sprint` are the item tab and the Sprint block. The work item features are in `rust/src/work_item/`. `rust/src/check.rs` is the board check, `rust/src/az.rs` what is read with `az`, `rust/src/settings.rs` the settings and `rust/src/state.rs` what main keeps in storage for the sidebar.
 
 The crate depends on the `wings-plugin` SDK in the public Wings repository, at the commit in `rust/Cargo.toml`.
 
@@ -77,8 +88,10 @@ rustup target add wasm32-unknown-unknown
 cargo test --manifest-path rust/Cargo.toml                  # the logic, on this computer
 cargo test --manifest-path rust/Cargo.toml --features main
 cargo test --manifest-path rust/Cargo.toml --features sidebar
-sh build-rust.sh                                            # writes dist/native/main.wasm and sidebar.wasm
+cargo test --manifest-path rust/Cargo.toml --features item
+cargo test --manifest-path rust/Cargo.toml --features sprint
+sh build-rust.sh                                            # writes each frame to dist/native/
 sh build-rust.sh --check                                    # fails if a committed module is out of date
 ```
 
-Commit the rebuilt modules with the change: they are what Wings runs. A release is a tag like `v0.11.0`: the workflow attaches the package to a GitHub release.
+Commit the rebuilt modules with the change: they are what Wings runs. A release is a tag like `v0.12.0`: the workflow attaches the package to a GitHub release.

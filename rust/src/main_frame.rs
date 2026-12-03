@@ -175,6 +175,7 @@ pub fn start() {
     tools::register("board_check", json!({ "type": "object", "properties": {}, "additionalProperties": false }), |_, _| board_text());
     spawn(refresh());
     poll::while_focused(POLL_MS, false, || spawn(refresh()));
+    crate::work_item::main_frame::start();
 }
 
 #[cfg(test)]
