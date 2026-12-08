@@ -1,7 +1,7 @@
 {
   "id": "sprint-board",
   "name": "Sprint board",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "minWingsVersion": "0.2.21",
   "description": "Your team's current Azure DevOps sprint in a sidebar: items by state with their tasks, details and comments, and board checks with a proposed fix for each. Also shows the work item named in each pane's branch, like feature/1234-login, and moves it to its next state, opens a work item in a tab, and lists the work items assigned to you in the current sprint under each project and in a Sprint block.",
   "api": 1,
@@ -33,6 +33,7 @@
     ]
   },
   "contributes": {
+    "mcpInstructions": "Sprint board: `wings sprint-board board_check` in Bash checks the team's current Azure DevOps sprint read-only and lists hygiene findings with a proposed fix each, then who works on what and who is blocked. Use it when the user asks about the sprint, the board or what to pick up next. It changes nothing.",
     "ui": [
       "badges"
     ],
@@ -47,6 +48,7 @@
     "mcpTools": [
       {
         "name": "board_check",
+        "cliOnly": true,
         "description": "Checks the team's current Azure DevOps sprint board read-only and returns the hygiene findings, each with a proposed fix, then who on the team is working on what and who is blocked with only lower-priority work left. Changes nothing.",
         "inputSchema": {
           "type": "object",
